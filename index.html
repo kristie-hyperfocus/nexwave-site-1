@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>nexwave | Build Capability, Not Dependency</title>
+  <meta name="description" content="Trusted advisors who combine deep technical expertise with empathy, clarity, and a commitment to creating lasting impact. Microsoft AI Solutions Partner.">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+
+  <!-- Three.js for liquid gradient -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- GSAP for scroll animations -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --blue-light: #47abfe;
+      --blue-mid: #357ef2;
+      --blue-dark: #0172d0;
+      --blue-darker: #0a4a8a;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      color: var(--slate-800);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ===== HERO WITH FULL BACKGROUND IMAGE ===== */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    #gradient-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(10, 74, 138, 0.6) 0%, rgba(1, 114, 208, 0.4) 50%, rgba(53, 126, 242, 0.3) 100%);
+      z-index: 2;
+    }
+
+    /* ===== NAVIGATION ===== */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 1.5rem 2rem;
+      transition: all 0.3s ease;
+    }
+
+    .nav.scrolled {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+      padding: 1rem 2rem;
+    }
+
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+    }
+
+    .logo img {
+      height: 40px;
+      width: auto;
+      transition: opacity 0.3s ease;
+    }
+
+    .logo .logo-white {
+      display: block;
+    }
+
+    .logo .logo-blue {
+      display: none;
+    }
+
+    .nav.scrolled .logo .logo-white {
+      display: none;
+    }
+
+    .nav.scrolled .logo .logo-blue {
+      display: block;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+    }
+
+    .nav-links a {
+      color: rgba(255, 255, 255, 0.9);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .nav.scrolled .nav-links a {
+      color: var(--slate-600);
+    }
+
+    .nav-links a:hover {
+      color: white;
+    }
+
+    .nav.scrolled .nav-links a:hover {
+      color: var(--blue-mid);
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: currentColor;
+      transition: width 0.3s ease;
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.875rem 1.75rem;
+      background: linear-gradient(135deg, var(--blue-light) 0%, var(--blue-dark) 100%);
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border-radius: 50px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 20px rgba(1, 114, 208, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(1, 114, 208, 0.4);
+    }
+
+    /* ===== ANIMATED HAMBURGER MENU ===== */
+    .menu-toggle {
+      display: none;
+      width: 50px;
+      height: 50px;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 12px;
+      transition: all 0.3s ease;
+    }
+
+    .nav.scrolled .menu-toggle {
+      background: rgba(0, 0, 0, 0.05);
+      border-color: var(--slate-200);
+    }
+
+    .menu-toggle:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(1.05);
+    }
+
+    .nav.scrolled .menu-toggle:hover {
+      background: rgba(0, 0, 0, 0.1);
+    }
+
+    .menu-toggle svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .menu-toggle path {
+      fill: none;
+      stroke: white;
+      stroke-width: 3;
+      stroke-linecap: round;
+      transition: all 0.4s cubic-bezier(0.68, -0.6, 0.32, 1.6);
+    }
+
+    .nav.scrolled .menu-toggle path {
+      stroke: var(--slate-700);
+    }
+
+    .menu-toggle.active #top-line {
+      transform: rotate(45deg) translate(5px, 5px);
+    }
+
+    .menu-toggle.active #middle-line {
+      opacity: 0;
+      transform: translateX(-20px);
+    }
+
+    .menu-toggle.active #bottom-line {
+      transform: rotate(-45deg) translate(5px, -5px);
+    }
+
+    /* ===== FULLSCREEN TAKEOVER NAV ===== */
+    .takeover-nav {
+      position: fixed;
+      inset: 0;
+      z-index: 99;
+      display: flex;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .takeover-nav.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .takeover-left {
+      flex: 1;
+      background: var(--slate-900);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 4rem;
+      transform: translateX(-100%);
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .takeover-nav.active .takeover-left {
+      transform: translateX(0);
+    }
+
+    .takeover-right {
+      width: 45%;
+      background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue-mid) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 4rem;
+      transform: translateX(100%);
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.1s;
+    }
+
+    .takeover-nav.active .takeover-right {
+      transform: translateX(0);
+    }
+
+    .takeover-nav-items {
+      list-style: none;
+    }
+
+    .takeover-nav-items li {
+      overflow: hidden;
+    }
+
+    .takeover-nav-items a {
+      display: block;
+      font-family: 'Playfair Display', serif;
+      font-size: 4rem;
+      font-weight: 400;
+      color: white;
+      text-decoration: none;
+      padding: 0.5rem 0;
+      transform: translateY(100%);
+      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      opacity: 0;
+    }
+
+    .takeover-nav.active .takeover-nav-items a {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .takeover-nav-items li:nth-child(1) a { transition-delay: 0.2s; }
+    .takeover-nav-items li:nth-child(2) a { transition-delay: 0.3s; }
+    .takeover-nav-items li:nth-child(3) a { transition-delay: 0.4s; }
+    .takeover-nav-items li:nth-child(4) a { transition-delay: 0.5s; }
+
+    .takeover-nav-items a:hover {
+      color: var(--blue-light);
+      padding-left: 1rem;
+    }
+
+    .takeover-contact h3 {
+      font-size: 1.5rem;
+      font-weight: 400;
+      color: white;
+      margin-bottom: 2rem;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.5s ease 0.4s;
+    }
+
+    .takeover-nav.active .takeover-contact h3 {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .takeover-contact p {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 1.1rem;
+      margin-bottom: 0.75rem;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.4s ease;
+    }
+
+    .takeover-nav.active .takeover-contact p:nth-child(2) { transition-delay: 0.5s; opacity: 1; transform: translateY(0); }
+    .takeover-nav.active .takeover-contact p:nth-child(3) { transition-delay: 0.6s; opacity: 1; transform: translateY(0); }
+    .takeover-nav.active .takeover-contact p:nth-child(4) { transition-delay: 0.7s; opacity: 1; transform: translateY(0); }
+
+    .takeover-contact a {
+      color: white;
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+
+    .takeover-contact a:hover {
+      color: var(--blue-light);
+    }
+
+    /* ===== ANIMATED FLOWING LINES (nexwave swoosh) ===== */
+    .hero-lines {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .hero-lines svg {
+      position: absolute;
+      width: 150%;
+      height: 100%;
+      left: -25%;
+      top: 0;
+    }
+
+    .flow-line {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .flow-line-1 {
+      stroke: rgba(71, 171, 254, 0.3);
+      stroke-width: 3;
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+      animation: flowDraw 8s ease-in-out infinite;
+    }
+
+    .flow-line-2 {
+      stroke: rgba(53, 126, 242, 0.25);
+      stroke-width: 2;
+      stroke-dasharray: 800;
+      stroke-dashoffset: 800;
+      animation: flowDraw 10s ease-in-out infinite 1s;
+    }
+
+    .flow-line-3 {
+      stroke: rgba(1, 114, 208, 0.2);
+      stroke-width: 4;
+      stroke-dasharray: 1200;
+      stroke-dashoffset: 1200;
+      animation: flowDraw 12s ease-in-out infinite 2s;
+    }
+
+    .flow-line-4 {
+      stroke: rgba(71, 171, 254, 0.15);
+      stroke-width: 2;
+      stroke-dasharray: 600;
+      stroke-dashoffset: 600;
+      animation: flowDraw 7s ease-in-out infinite 0.5s;
+    }
+
+    @keyframes flowDraw {
+      0% {
+        stroke-dashoffset: 1000;
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      50% {
+        stroke-dashoffset: 0;
+        opacity: 1;
+      }
+      90% {
+        opacity: 1;
+      }
+      100% {
+        stroke-dashoffset: -1000;
+        opacity: 0;
+      }
+    }
+
+    /* ===== VIDEO BACKGROUND ===== */
+    .hero-video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .hero-video video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.4;
+    }
+
+    .hero-video::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(5, 40, 81, 0.7) 0%, rgba(1, 76, 153, 0.5) 50%, rgba(28, 97, 179, 0.4) 100%);
+    }
+
+    /* Animated floating elements for more drama */
+    .hero-orbs {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(71, 171, 254, 0.4), rgba(1, 114, 208, 0.1));
+      filter: blur(40px);
+      animation: orbFloat 20s ease-in-out infinite;
+    }
+
+    .orb-1 {
+      width: 400px;
+      height: 400px;
+      top: -100px;
+      right: -100px;
+      animation-delay: 0s;
+    }
+
+    .orb-2 {
+      width: 300px;
+      height: 300px;
+      bottom: 20%;
+      left: -50px;
+      animation-delay: -5s;
+      animation-duration: 25s;
+    }
+
+    .orb-3 {
+      width: 200px;
+      height: 200px;
+      top: 40%;
+      right: 20%;
+      animation-delay: -10s;
+      animation-duration: 18s;
+    }
+
+    @keyframes orbFloat {
+      0%, 100% {
+        transform: translate(0, 0) scale(1);
+        opacity: 0.6;
+      }
+      25% {
+        transform: translate(30px, -40px) scale(1.1);
+        opacity: 0.8;
+      }
+      50% {
+        transform: translate(-20px, 20px) scale(0.9);
+        opacity: 0.5;
+      }
+      75% {
+        transform: translate(40px, 30px) scale(1.05);
+        opacity: 0.7;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .menu-toggle {
+        display: block;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .takeover-nav {
+        flex-direction: column-reverse;
+      }
+
+      .takeover-left,
+      .takeover-right {
+        width: 100%;
+        padding: 2rem;
+      }
+
+      .takeover-left {
+        flex: 1;
+      }
+
+      .takeover-right {
+        flex: none;
+        padding-top: 6rem;
+      }
+
+      .takeover-nav-items a {
+        font-size: 2.5rem;
+      }
+    }
+
+    @media (min-width: 769px) {
+      .menu-toggle {
+        display: block;
+      }
+    }
+
+    /* ===== HERO SCROLL CONTRACTION ===== */
+    .hero-wrapper {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero {
+      will-change: transform, border-radius;
+      transform-origin: center top;
+      transition: border-radius 0.1s ease;
+    }
+
+    .hero.contracting {
+      border-radius: 0 0 40px 40px;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Carousel reveal effect */
+    .logo-carousel-section {
+      position: relative;
+      z-index: 0;
+      margin-top: -80px;
+      padding-top: 100px;
+      background: linear-gradient(180deg, transparent 0%, var(--slate-50) 30%);
+    }
+
+    /* ===== HERO CONTENT - CENTERED ===== */
+    .hero-content {
+      position: relative;
+      z-index: 10;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 8rem 2rem 4rem;
+      text-align: center;
+    }
+
+    .hero-text {
+      color: white;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 50px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 2rem;
+      animation: fadeInUp 0.8s ease;
+    }
+
+    .hero-badge .dot {
+      width: 8px;
+      height: 8px;
+      background: #10b981;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 4.5rem;
+      font-weight: 400;
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+      animation: fadeInUp 0.8s ease 0.1s both;
+      text-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .hero h1 .accent {
+      display: block;
+      font-style: italic;
+      color: var(--blue-light);
+      margin-top: 0.5rem;
+    }
+
+    .hero-description {
+      font-size: 1.35rem;
+      font-weight: 300;
+      color: rgba(255, 255, 255, 0.9);
+      max-width: 650px;
+      margin: 0 auto 2.5rem;
+      animation: fadeInUp 0.8s ease 0.2s both;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      animation: fadeInUp 0.8s ease 0.3s both;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.875rem 1.75rem;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      border-radius: 50px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    /* ===== LOGO CAROUSEL ===== */
+    .logo-carousel-section {
+      padding: 4rem 0;
+      background: var(--slate-50);
+      border-top: 1px solid var(--slate-200);
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    .logo-carousel-section p {
+      text-align: center;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--slate-400);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 2rem;
+    }
+
+    .logo-carousel {
+      position: relative;
+      overflow: hidden;
+      padding: 1rem 0;
+    }
+
+    .logo-carousel::before,
+    .logo-carousel::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 150px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .logo-carousel::before {
+      left: 0;
+      background: linear-gradient(90deg, var(--slate-50) 0%, transparent 100%);
+    }
+
+    .logo-carousel::after {
+      right: 0;
+      background: linear-gradient(90deg, transparent 0%, var(--slate-50) 100%);
+    }
+
+    .logo-track {
+      display: flex;
+      animation: scroll 30s linear infinite;
+      width: fit-content;
+    }
+
+    .logo-track:hover {
+      animation-play-state: paused;
+    }
+
+    .logo-item {
+      flex-shrink: 0;
+      padding: 1.5rem 3rem;
+      background: white;
+      border-radius: 12px;
+      margin: 0 1rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--slate-200);
+      transition: all 0.3s ease;
+    }
+
+    .logo-item:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      border-color: var(--blue-light);
+    }
+
+    .logo-item img {
+      height: 32px;
+      width: auto;
+    }
+
+    .logo-item span {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--slate-700);
+      white-space: nowrap;
+    }
+
+    /* ===== SCROLL-TRIGGERED ABOUT SECTION ===== */
+    #scroll-section {
+      position: relative;
+      background: white;
+      padding: 6rem 0;
+      overflow: hidden;
+    }
+
+    .line-svg {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      height: auto;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .anim-overview-stroke {
+      stroke-dasharray: 5000;
+      stroke-dashoffset: 5000;
+    }
+
+    .scroll-container {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    .scroll-header {
+      text-align: center;
+      margin-bottom: 6rem;
+    }
+
+    .section-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--blue-mid);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem;
+      font-weight: 400;
+      color: var(--slate-900);
+      margin-bottom: 1.5rem;
+      line-height: 1.2;
+    }
+
+    .section-title em {
+      color: var(--blue-mid);
+      font-style: normal;
+    }
+
+    .layout-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .scroll-box {
+      background: var(--slate-50);
+      border-radius: 20px;
+      padding: 2.5rem;
+      border: 1px solid var(--slate-200);
+      opacity: 0;
+      transform: translateY(50px);
+      transition: all 0.6s ease;
+    }
+
+    .scroll-box.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .scroll-box .number {
+      font-size: 3.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--blue-light) 0%, var(--blue-dark) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 1rem;
+    }
+
+    .scroll-box h3 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--slate-800);
+      margin-bottom: 1rem;
+    }
+
+    .scroll-box p {
+      font-size: 1rem;
+      color: var(--slate-600);
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+    }
+
+    .scroll-box .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--blue-mid);
+      font-weight: 600;
+      text-decoration: none;
+      transition: gap 0.3s ease;
+    }
+
+    .scroll-box .btn-link:hover {
+      gap: 0.75rem;
+    }
+
+    .scroll-box .btn-link svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .scroll-image {
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+      opacity: 0;
+      transform: translateX(50px);
+      transition: all 0.6s ease 0.2s;
+    }
+
+    .scroll-image.active {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .scroll-image img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: transform 0.5s ease;
+    }
+
+    .scroll-image:hover img {
+      transform: scale(1.05);
+    }
+
+    .scroll-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      margin-bottom: 8rem;
+    }
+
+    .scroll-row:nth-child(even) {
+      direction: rtl;
+    }
+
+    .scroll-row:nth-child(even) > * {
+      direction: ltr;
+    }
+
+    .scroll-row:last-child {
+      margin-bottom: 0;
+    }
+
+    /* ===== PILLARS SECTION ===== */
+    .pillars-section {
+      background: var(--slate-900);
+      position: relative;
+      overflow: hidden;
+      padding: 6rem 2rem;
+    }
+
+    .pillars-section::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 800px;
+      height: 800px;
+      background: radial-gradient(circle, rgba(71, 171, 254, 0.15) 0%, transparent 70%);
+      animation: float 15s ease-in-out infinite;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .pillars-section .section-label {
+      color: var(--blue-light);
+    }
+
+    .pillars-section .section-title {
+      color: white;
+      max-width: 600px;
+    }
+
+    .pillars-section .section-desc {
+      color: var(--slate-400);
+      font-size: 1.125rem;
+      max-width: 600px;
+      margin-bottom: 3rem;
+    }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .pillar-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 2.5rem;
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pillar-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(71, 171, 254, 0.1) 0%, rgba(1, 114, 208, 0.05) 100%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      border-radius: 20px;
+    }
+
+    .pillar-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(71, 171, 254, 0.3);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .pillar-card:hover::before {
+      opacity: 1;
+    }
+
+    .pillar-number {
+      font-size: 4rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--blue-light) 0%, var(--blue-dark) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+
+    .pillar-card h3 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: white;
+      margin-bottom: 1rem;
+      position: relative;
+    }
+
+    .pillar-card p {
+      color: var(--slate-400);
+      font-size: 1rem;
+      line-height: 1.6;
+      position: relative;
+      margin-bottom: 1.5rem;
+    }
+
+    .pillar-features {
+      position: relative;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 1.5rem;
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      transition: all 0.4s ease;
+    }
+
+    .pillar-card:hover .pillar-features {
+      opacity: 1;
+      max-height: 200px;
+    }
+
+    .pillar-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      color: var(--slate-300);
+      font-size: 0.9rem;
+      margin-bottom: 0.75rem;
+      list-style: none;
+    }
+
+    .pillar-features li svg {
+      width: 18px;
+      height: 18px;
+      color: #10b981;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* ===== TEAM SECTION ===== */
+    .team-section {
+      background: white;
+      padding: 6rem 2rem;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .team-images {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .team-image {
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      transition: all 0.4s ease;
+    }
+
+    .team-image:first-child {
+      grid-column: span 2;
+    }
+
+    .team-image:hover {
+      transform: scale(1.02);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+    }
+
+    .team-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .team-content p {
+      font-size: 1.125rem;
+      color: var(--slate-600);
+      margin-bottom: 1.5rem;
+    }
+
+    .team-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--slate-200);
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--blue-mid);
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+      font-size: 0.875rem;
+      color: var(--slate-500);
+    }
+
+    /* ===== CTA SECTION ===== */
+    .cta-section {
+      background: linear-gradient(135deg, var(--slate-100) 0%, var(--slate-200) 100%);
+      text-align: center;
+      padding: 6rem 2rem;
+    }
+
+    .cta-section .section-title {
+      max-width: 700px;
+      margin: 0 auto 1.5rem;
+    }
+
+    .cta-section p {
+      font-size: 1.25rem;
+      color: var(--slate-600);
+      max-width: 600px;
+      margin: 0 auto 2.5rem;
+    }
+
+    .btn-large {
+      padding: 1.125rem 2.5rem;
+      font-size: 1.1rem;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--slate-900);
+      color: white;
+      padding: 5rem 2rem 2rem;
+    }
+
+    .footer-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+      gap: 3rem;
+      margin-bottom: 4rem;
+    }
+
+    .footer-brand img {
+      height: 40px;
+      margin-bottom: 1.5rem;
+    }
+
+    .footer-brand p {
+      color: var(--slate-400);
+      font-size: 0.95rem;
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+      max-width: 280px;
+    }
+
+    .footer-location {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--slate-500);
+      font-size: 0.875rem;
+    }
+
+    .footer-location .dot {
+      width: 8px;
+      height: 8px;
+      background: #10b981;
+      border-radius: 50%;
+    }
+
+    .footer-column h4 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: white;
+      margin-bottom: 1.5rem;
+    }
+
+    .footer-column ul {
+      list-style: none;
+    }
+
+    .footer-column li {
+      margin-bottom: 0.75rem;
+    }
+
+    .footer-column a {
+      color: var(--slate-400);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color 0.3s ease;
+    }
+
+    .footer-column a:hover {
+      color: white;
+    }
+
+    .footer-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1.5rem;
+      padding: 2rem 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 2rem;
+    }
+
+    .footer-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 50px;
+      font-size: 0.8rem;
+      color: var(--slate-400);
+    }
+
+    .footer-badge svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .footer-bottom {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--slate-500);
+      font-size: 0.875rem;
+    }
+
+    .footer-bottom a {
+      color: var(--slate-500);
+      text-decoration: none;
+      margin-left: 2rem;
+      transition: color 0.3s ease;
+    }
+
+    .footer-bottom a:hover {
+      color: white;
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.5;
+      }
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-15px);
+      }
+    }
+
+    @keyframes scroll {
+      0% {
+        transform: translateX(0);
+      }
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1024px) {
+      .hero h1 {
+        font-size: 3.5rem;
+      }
+
+      .layout-container,
+      .scroll-row,
+      .team-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .scroll-row:nth-child(even) {
+        direction: ltr;
+      }
+
+      .pillars-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+
+      .hero h1 {
+        font-size: 2.5rem;
+      }
+
+      .hero-description {
+        font-size: 1.1rem;
+      }
+
+      .section-title {
+        font-size: 2rem;
+      }
+
+      .team-images {
+        grid-template-columns: 1fr;
+      }
+
+      .team-image:first-child {
+        grid-column: span 1;
+      }
+
+      .team-stats {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-bottom {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+      }
+
+      .footer-bottom a {
+        margin-left: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="nav" id="nav">
+    <div class="nav-container">
+      <a href="#" class="logo">
+        <img src="nexwave-logo-white.png" alt="nexwave" class="logo-white">
+        <img src="nexwave-logo-blue.png" alt="nexwave" class="logo-blue">
+      </a>
+      <div class="nav-links">
+        <a href="#about">About</a>
+        <a href="#services">Services</a>
+        <a href="#team">Team</a>
+        <a href="#contact" class="btn-primary">Talk to us</a>
+      </div>
+      <div class="menu-toggle" id="menu-toggle">
+        <svg viewBox="0 0 100 100">
+          <path id="top-line" d="M20,30 L80,30"></path>
+          <path id="middle-line" d="M20,50 L80,50"></path>
+          <path id="bottom-line" d="M20,70 L80,70"></path>
+        </svg>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Fullscreen Takeover Navigation -->
+  <div class="takeover-nav" id="takeover-nav">
+    <div class="takeover-left">
+      <ul class="takeover-nav-items">
+        <li><a href="#about" data-nav-link>About</a></li>
+        <li><a href="#services" data-nav-link>Services</a></li>
+        <li><a href="#team" data-nav-link>Team</a></li>
+        <li><a href="#contact" data-nav-link>Contact</a></li>
+      </ul>
+    </div>
+    <div class="takeover-right">
+      <div class="takeover-contact">
+        <h3>Let's build something together.</h3>
+        <p><a href="mailto:hello@nexwave.com.au">hello@nexwave.com.au</a></p>
+        <p><a href="tel:+61390001234">+61 3 9000 1234</a></p>
+        <p>Melbourne, Australia</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero Wrapper for scroll contraction effect -->
+  <div class="hero-wrapper">
+  <!-- Hero Section with Full Background Image + Liquid Gradient -->
+  <section class="hero" id="hero">
+    <canvas id="gradient-canvas"></canvas>
+
+    <!-- Video Background -->
+    <div class="hero-video">
+      <video autoplay loop muted playsinline>
+        <source src="hero-video-1.mp4" type="video/mp4">
+      </video>
+    </div>
+
+    <div class="hero-overlay"></div>
+
+    <!-- Floating Orbs for Drama -->
+    <div class="hero-orbs">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+
+    <div class="hero-content">
+      <div class="hero-text">
+        <div class="hero-badge">
+          <span class="dot"></span>
+          <span>Microsoft AI Solutions Partner</span>
+        </div>
+        <h1>
+          Build capability,
+          <span class="accent">not dependency</span>
+        </h1>
+        <p class="hero-description">
+          Trusted advisors who combine deep technical expertise with empathy, clarity, and a commitment to creating lasting impact.
+        </p>
+        <div class="hero-buttons">
+          <a href="#contact" class="btn-primary">
+            Talk to a human
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+          <a href="#services" class="btn-secondary">
+            See how we work
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </section>
+  </div><!-- end hero-wrapper -->
+
+  <!-- Logo Carousel -->
+  <section class="logo-carousel-section" id="carousel-section">
+    <p>Built on platforms your IT team already trusts</p>
+    <div class="logo-carousel">
+      <div class="logo-track">
+        <div class="logo-item microsoft-partner">
+          <img src="microsoft-logo.png" alt="Microsoft">
+          <span>Microsoft Partner</span>
+        </div>
+        <div class="logo-item">
+          <img src="azure-logo.png" alt="Microsoft Azure">
+          <span>Microsoft Azure</span>
+        </div>
+        <div class="logo-item">
+          <img src="copilot-logo.png" alt="Microsoft Copilot">
+          <span>Microsoft Copilot</span>
+        </div>
+        <div class="logo-item">
+          <img src="fabric-logo.png" alt="Microsoft Fabric">
+          <span>Microsoft Fabric</span>
+        </div>
+        <div class="logo-item">
+          <img src="power-platform-logo.png" alt="Power Platform">
+          <span>Power Platform</span>
+        </div>
+        <div class="logo-item">
+          <img src="databricks-logo.png" alt="Databricks">
+          <span>Databricks</span>
+        </div>
+        <div class="logo-item">
+          <img src="ai-foundry-logo.png" alt="AI Foundry">
+          <span>AI Foundry</span>
+        </div>
+        <!-- Duplicate set for seamless loop -->
+        <div class="logo-item microsoft-partner">
+          <img src="microsoft-logo.png" alt="Microsoft">
+          <span>Microsoft Partner</span>
+        </div>
+        <div class="logo-item">
+          <img src="azure-logo.png" alt="Microsoft Azure">
+          <span>Microsoft Azure</span>
+        </div>
+        <div class="logo-item">
+          <img src="copilot-logo.png" alt="Microsoft Copilot">
+          <span>Microsoft Copilot</span>
+        </div>
+        <div class="logo-item">
+          <img src="fabric-logo.png" alt="Microsoft Fabric">
+          <span>Microsoft Fabric</span>
+        </div>
+        <div class="logo-item">
+          <img src="power-platform-logo.png" alt="Power Platform">
+          <span>Power Platform</span>
+        </div>
+        <div class="logo-item">
+          <img src="databricks-logo.png" alt="Databricks">
+          <span>Databricks</span>
+        </div>
+        <div class="logo-item">
+          <img src="ai-foundry-logo.png" alt="AI Foundry">
+          <span>AI Foundry</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scroll-Triggered About Section -->
+  <section id="scroll-section">
+    <svg class="line-svg" role="presentation" preserveAspectRatio="xMidYMin slice" fill="none" viewBox="-480 0 2300 2800">
+      <path class="anim-overview-stroke" stroke="#C7DBF4" stroke-width="120" d="M-841 100H584c124 0 225 101 225 225v0c0 124-101 225-225 225h-95a281 281 0 00-281 281v0c0 155 125 281 281 281h442c167 0 304 136 304 304v0c0 168-137 304-304 304H795a439 439 0 00-439 439v0c0 242 196 439 439 439h200c150 0 272 122 272 272v150" opacity=".35"></path>
+    </svg>
+
+    <div class="scroll-container">
+      <div class="scroll-header">
+        <span class="section-label">Define True Consulting</span>
+        <h2 class="section-title">Partnership, insight, and <em>accountability</em></h2>
+        <p style="font-size: 1.125rem; color: var(--slate-600); max-width: 700px; margin: 0 auto;">
+          Being a consultant at nexwave is not about control or authority. Our consultants lead through collaboration, trust, and expertise—helping customers unlock value and capability, not dependency.
+        </p>
+      </div>
+
+      <!-- Row 1 -->
+      <div class="scroll-row">
+        <div class="scroll-box" data-scroll>
+          <div class="number">01</div>
+          <h3>Customer Partnership First</h3>
+          <p>Start with the client's context, constraints and goals. Co-design the path, set clear decision rights, and share accountability for results. True partnership begins with understanding.</p>
+          <a href="#contact" class="btn-link">
+            Learn more
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+        <div class="scroll-image" data-scroll>
+          <img src="team-photo-1.png" alt="nexwave team collaboration">
+        </div>
+      </div>
+
+      <!-- Row 2 -->
+      <div class="scroll-row">
+        <div class="scroll-box" data-scroll>
+          <div class="number">02</div>
+          <h3>Outcomes Over Output</h3>
+          <p>Anchor advice to measurable value. Define success metrics upfront, review progress openly, and adjust quickly so momentum never stalls. We prioritise decisions that move business metrics, not just activity.</p>
+          <a href="#contact" class="btn-link">
+            Learn more
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+        <div class="scroll-image" data-scroll>
+          <img src="team-photo-5.png" alt="Data analytics and outcomes">
+        </div>
+      </div>
+
+      <!-- Row 3 -->
+      <div class="scroll-row">
+        <div class="scroll-box" data-scroll>
+          <div class="number">03</div>
+          <h3>Plain-Language Storytellers</h3>
+          <p>We make complex simple. nexwave consultants listen deeply, adapt communication for every audience, and translate technical language into clear, relatable insight that bridges business and technical teams.</p>
+          <a href="#contact" class="btn-link">
+            Learn more
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+        <div class="scroll-image" data-scroll>
+          <img src="team-photo-3.png" alt="Collaboration and communication">
+        </div>
+      </div>
+
+      <!-- Row 4 -->
+      <div class="scroll-row">
+        <div class="scroll-box" data-scroll>
+          <div class="number">04</div>
+          <h3>Build Capability, Not Dependency</h3>
+          <p>Our goal is to leave clients stronger than when we arrived. We share knowledge openly, coach through change, and empower teams to lead with confidence. We measure success by how capable the client becomes.</p>
+          <a href="#contact" class="btn-link">
+            Learn more
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+        <div class="scroll-image" data-scroll>
+          <img src="team-photo-4.png" alt="Capacity building">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services/Pillars Section -->
+  <section class="pillars-section" id="services">
+    <div class="container">
+      <span class="section-label reveal">How We Work</span>
+      <h2 class="section-title reveal">Three ways forward</h2>
+      <p class="section-desc reveal">We don't just recommend—we activate. Our consultants shape adoption, guide decision-making, and turn strategy into tangible business results.</p>
+
+      <div class="pillars-grid">
+        <div class="pillar-card reveal">
+          <div class="pillar-number">01</div>
+          <h3>Transform</h3>
+          <p>Every conversation is an opportunity to clarify, simplify, and align. We turn business ambition into actionable data, cloud, and AI strategies.</p>
+          <ul class="pillar-features">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              AI readiness assessment & roadmap
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              Use case identification & prioritisation
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              Data strategy & governance planning
+            </li>
+          </ul>
+        </div>
+
+        <div class="pillar-card reveal">
+          <div class="pillar-number">02</div>
+          <h3>Build</h3>
+          <p>We prioritise decisions and delivery that move business metrics, not just activity or volume of deliverables. Production, not prototypes.</p>
+          <ul class="pillar-features">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              Microsoft 365 Copilot rollouts
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              Custom AI agents & automations
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              Microsoft Fabric data platforms
+            </li>
+          </ul>
+        </div>
+
+        <div class="pillar-card reveal">
+          <div class="pillar-number">03</div>
+          <h3>Embed</h3>
+          <p>We design with simplicity, guardrails, and knowledge transfer built in—enabling internal teams to maintain, iterate and scale.</p>
+          <ul class="pillar-features">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              Hands-on team training & certification
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              Documentation & runbooks
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              Ongoing advisory partnerships
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Team Section -->
+  <section class="team-section" id="team">
+    <div class="container">
+      <div class="team-grid">
+        <div class="team-images reveal">
+          <div class="team-image">
+            <img src="founders-photo.png" alt="nexwave founders and team">
+          </div>
+          <div class="team-image">
+            <img src="team-photo-3.png" alt="Collaboration">
+          </div>
+          <div class="team-image">
+            <img src="team-photo-5.png" alt="Data analytics">
+          </div>
+        </div>
+
+        <div class="team-content reveal">
+          <span class="section-label">Meet the Team</span>
+          <h2 class="section-title">Real people, <em>real results</em></h2>
+          <p>At nexwave, consulting is an act of service. We show up for customers, teams and a shared purpose, making choices that create real progress.</p>
+          <p>We deliver with generosity by sharing context, patterns and credit, and we pair that with accountability through clear commitments, transparent reporting and follow through.</p>
+          <p>Every engagement is an opportunity to elevate others and build something lasting.</p>
+
+          <div class="team-stats">
+            <div class="stat">
+              <div class="stat-number">50+</div>
+              <div class="stat-label">Enterprise Clients</div>
+            </div>
+            <div class="stat">
+              <div class="stat-number">100%</div>
+              <div class="stat-label">Microsoft Certified</div>
+            </div>
+            <div class="stat">
+              <div class="stat-number">5+</div>
+              <div class="stat-label">Years Experience</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta-section" id="contact">
+    <div class="container">
+      <h2 class="section-title reveal">Ready to talk about what <em>actually matters?</em></h2>
+      <p class="reveal">No pitch decks. No buzzwords. Just a conversation about what you're trying to achieve—and how we can help you get there.</p>
+      <a href="mailto:hello@nexwave.com.au" class="btn-primary btn-large reveal">
+        Talk to a human
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="nexwave-logo-white.png" alt="nexwave">
+        <p>AI and digital transformation built for real people. Helping Australian businesses turn ambition into capability.</p>
+        <div class="footer-location">
+          <span class="dot"></span>
+          Melbourne, Australia
+        </div>
+      </div>
+
+      <div class="footer-column">
+        <h4>Services</h4>
+        <ul>
+          <li><a href="#services">Transform</a></li>
+          <li><a href="#services">Build</a></li>
+          <li><a href="#services">Embed</a></li>
+          <li><a href="#services">Advisory</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-column">
+        <h4>Solutions</h4>
+        <ul>
+          <li><a href="#">Microsoft Copilot</a></li>
+          <li><a href="#">Microsoft Fabric</a></li>
+          <li><a href="#">Power Platform</a></li>
+          <li><a href="#">Custom AI</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-column">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#about">About</a></li>
+          <li><a href="#team">Team</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Blog</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-column">
+        <h4>Connect</h4>
+        <ul>
+          <li><a href="mailto:hello@nexwave.com.au">hello@nexwave.com.au</a></li>
+          <li><a href="#">LinkedIn</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-badges">
+      <span class="footer-badge">Microsoft Partner</span>
+      <span class="footer-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        AI Solutions Partner
+      </span>
+      <span class="footer-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        Data & AI Specialisation
+      </span>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2025 nexwave Pty Ltd. All rights reserved.</p>
+      <div>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ===== LIQUID GRADIENT BACKGROUND - 50% MORE MOVEMENT =====
+    const canvas = document.getElementById('gradient-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
+    camera.position.z = 1;
+
+    const vertexShader = `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = vec4(position, 1.0);
+      }
+    `;
+
+    const fragmentShader = `
+      uniform float uTime;
+      uniform vec2 uResolution;
+      varying vec2 vUv;
+
+      vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+      vec2 mod289(vec2 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+      vec3 permute(vec3 x) { return mod289(((x*34.0)+1.0)*x); }
+
+      float snoise(vec2 v) {
+        const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);
+        vec2 i = floor(v + dot(v, C.yy));
+        vec2 x0 = v - i + dot(i, C.xx);
+        vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+        vec4 x12 = x0.xyxy + C.xxzz;
+        x12.xy -= i1;
+        i = mod289(i);
+        vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
+        vec3 m = max(0.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.0);
+        m = m * m;
+        m = m * m;
+        vec3 x = 2.0 * fract(p * C.www) - 1.0;
+        vec3 h = abs(x) - 0.5;
+        vec3 ox = floor(x + 0.5);
+        vec3 a0 = x - ox;
+        m *= 1.79284291400159 - 0.85373472095314 * (a0 * a0 + h * h);
+        vec3 g;
+        g.x = a0.x * x0.x + h.x * x0.y;
+        g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+        return 130.0 * dot(m, g);
+      }
+
+      void main() {
+        vec2 uv = vUv;
+        float aspect = uResolution.x / uResolution.y;
+        uv.x *= aspect;
+
+        // DOUBLED SPEED: 100% more movement (0.045 -> 0.09)
+        float time = uTime * 0.09;
+
+        // Multiple layers of noise with MORE movement (doubled multipliers)
+        float n1 = snoise(uv * 1.8 + time * 1.4) * 0.5 + 0.5;
+        float n2 = snoise(uv * 2.5 - time * 1.0 + 100.0) * 0.5 + 0.5;
+        float n3 = snoise(uv * 1.0 + time * 0.7 + 200.0) * 0.5 + 0.5;
+        float n4 = snoise(uv * 3.0 + time * 1.6 + 300.0) * 0.5 + 0.5;
+
+        // Blend noise layers
+        float noise = (n1 * 0.4 + n2 * 0.3 + n3 * 0.2 + n4 * 0.1);
+
+        // nexwave brand colors - DEEPER/DARKER blues
+        vec3 color1 = vec3(0.020, 0.150, 0.320); // #052851 - deep navy
+        vec3 color2 = vec3(0.004, 0.300, 0.600); // #014C99 - rich blue
+        vec3 color3 = vec3(0.039, 0.290, 0.541); // #0a4a8a - nexwave dark
+        vec3 color4 = vec3(0.110, 0.380, 0.700); // #1c61b3 - mid deep
+
+        // Create smooth gradient mixing
+        vec3 gradient = mix(color1, color2, smoothstep(0.0, 0.5, noise));
+        gradient = mix(gradient, color3, smoothstep(0.3, 0.75, noise) * 0.7);
+        gradient = mix(gradient, color4, smoothstep(0.5, 1.0, n2) * 0.5);
+
+        // Add subtle vignette
+        float vignette = 1.0 - length(vUv - 0.5) * 0.4;
+        gradient *= vignette;
+
+        gl_FragColor = vec4(gradient, 1.0);
+      }
+    `;
+
+    const uniforms = {
+      uTime: { value: 0 },
+      uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }
+    };
+
+    const material = new THREE.ShaderMaterial({
+      vertexShader,
+      fragmentShader,
+      uniforms
+    });
+
+    const geometry = new THREE.PlaneGeometry(2, 2);
+    const mesh = new THREE.Mesh(geometry, material);
+    scene.add(mesh);
+
+    function animate() {
+      uniforms.uTime.value += 0.016;
+      renderer.render(scene, camera);
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
+    });
+
+    // ===== NAVIGATION SCROLL EFFECT =====
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) {
+        nav.classList.add('scrolled');
+      } else {
+        nav.classList.remove('scrolled');
+      }
+    });
+
+    // ===== GSAP SCROLL ANIMATIONS =====
+    gsap.registerPlugin(ScrollTrigger);
+
+    // ===== HERO CONTRACTION ON SCROLL =====
+    const heroSection = document.getElementById('hero');
+    const carouselSection = document.getElementById('carousel-section');
+
+    // Hero contracts as you scroll
+    gsap.to(heroSection, {
+      scrollTrigger: {
+        trigger: heroSection,
+        start: "top top",
+        end: "bottom top",
+        scrub: 0.5,
+        onUpdate: (self) => {
+          // Add contracting class when scrolling starts
+          if (self.progress > 0.05) {
+            heroSection.classList.add('contracting');
+          } else {
+            heroSection.classList.remove('contracting');
+          }
+        }
+      },
+      scale: 0.92,
+      borderRadius: "0 0 40px 40px",
+      ease: "none"
+    });
+
+    // Carousel slides up into view with parallax
+    gsap.fromTo(carouselSection,
+      {
+        y: 100,
+        opacity: 0.5
+      },
+      {
+        y: 0,
+        opacity: 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: heroSection,
+          start: "60% top",
+          end: "bottom top",
+          scrub: 0.5
+        }
+      }
+    );
+
+    // Animate the SVG stroke on scroll
+    const strokePath = document.querySelector('.anim-overview-stroke');
+    if (strokePath) {
+      const pathLength = strokePath.getTotalLength();
+      strokePath.style.strokeDasharray = pathLength;
+      strokePath.style.strokeDashoffset = pathLength;
+
+      gsap.to(strokePath, {
+        strokeDashoffset: 0,
+        ease: "none",
+        scrollTrigger: {
+          trigger: "#scroll-section",
+          start: "top 80%",
+          end: "bottom 20%",
+          scrub: 1
+        }
+      });
+    }
+
+    // Animate scroll boxes
+    const scrollBoxes = document.querySelectorAll('[data-scroll]');
+    scrollBoxes.forEach((box, index) => {
+      gsap.to(box, {
+        scrollTrigger: {
+          trigger: box,
+          start: "top 85%",
+          end: "top 50%",
+          toggleActions: "play none none reverse"
+        },
+        opacity: 1,
+        x: 0,
+        y: 0,
+        duration: 0.8,
+        ease: "power2.out",
+        onStart: () => box.classList.add('active')
+      });
+    });
+
+    // General reveal animations
+    const revealElements = document.querySelectorAll('.reveal');
+    revealElements.forEach(el => {
+      gsap.fromTo(el,
+        { opacity: 0, y: 40 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.8,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 85%",
+            toggleActions: "play none none none"
+          }
+        }
+      );
+    });
+
+    // ===== SMOOTH SCROLL =====
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+          });
+        }
+      });
+    });
+
+    // ===== ANIMATED HAMBURGER MENU =====
+    const menuToggle = document.getElementById('menu-toggle');
+    const takeoverNav = document.getElementById('takeover-nav');
+    const navLinks = document.querySelectorAll('[data-nav-link]');
+
+    menuToggle.addEventListener('click', () => {
+      menuToggle.classList.toggle('active');
+      takeoverNav.classList.toggle('active');
+      document.body.style.overflow = takeoverNav.classList.contains('active') ? 'hidden' : '';
+    });
+
+    // Close menu when clicking nav links
+    navLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        menuToggle.classList.remove('active');
+        takeoverNav.classList.remove('active');
+        document.body.style.overflow = '';
+      });
+    });
+
+    // Close menu on escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && takeoverNav.classList.contains('active')) {
+        menuToggle.classList.remove('active');
+        takeoverNav.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+    });
+  </script>
+</body>
+</html>
