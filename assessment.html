@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Readiness Assessment | nexwave</title>
+  <meta name="description" content="Evaluate your organisation's AI maturity and discover your path to AI excellence with nexwave's comprehensive assessment.">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+
+  <!-- Chart.js for radar chart -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --blue-light: #47abfe;
+      --blue-mid: #357ef2;
+      --blue-dark: #0172d0;
+      --blue-darker: #0a4a8a;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      color: var(--slate-800);
+      line-height: 1.6;
+      background: var(--slate-50);
+      min-height: 100vh;
+    }
+
+    /* ===== NAVIGATION ===== */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 1rem 2rem;
+      background: white;
+      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+    }
+
+    .logo img {
+      height: 36px;
+      width: auto;
+    }
+
+    .nav-back {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--slate-600);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+
+    .nav-back:hover {
+      color: var(--blue-mid);
+    }
+
+    .nav-back svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* ===== MAIN LAYOUT ===== */
+    .assessment-container {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 6rem 2rem 3rem;
+      min-height: 100vh;
+    }
+
+    /* ===== LEFT PANEL - QUESTIONS ===== */
+    .questions-panel {
+      background: white;
+      border-radius: 24px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Progress bar */
+    .progress-container {
+      margin-bottom: 2rem;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .progress-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--slate-500);
+    }
+
+    .progress-count {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--blue-mid);
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: var(--slate-200);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue-dark) 0%, var(--blue-light) 100%);
+      border-radius: 10px;
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Category header */
+    .category-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    .category-icon {
+      width: 56px;
+      height: 56px;
+      background: linear-gradient(135deg, var(--blue-light) 0%, var(--blue-dark) 100%);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .category-icon svg {
+      width: 28px;
+      height: 28px;
+      color: white;
+    }
+
+    .category-info h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--slate-800);
+      margin-bottom: 0.25rem;
+    }
+
+    .category-info p {
+      font-size: 0.9rem;
+      color: var(--slate-500);
+    }
+
+    /* Questions */
+    .question-section {
+      display: none;
+    }
+
+    .question-section.active {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .question {
+      margin-bottom: 2.5rem;
+    }
+
+    .question:last-child {
+      margin-bottom: 0;
+    }
+
+    .question-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--slate-800);
+      margin-bottom: 1.25rem;
+    }
+
+    .question-number {
+      color: var(--blue-mid);
+    }
+
+    /* Options */
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .option {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .option input {
+      position: absolute;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .option-label {
+      display: block;
+      padding: 1rem 1.25rem;
+      background: var(--slate-50);
+      border: 2px solid var(--slate-200);
+      border-radius: 12px;
+      transition: all 0.3s ease;
+    }
+
+    .option:hover .option-label {
+      border-color: var(--blue-light);
+      background: white;
+    }
+
+    .option input:checked + .option-label {
+      border-color: var(--blue-mid);
+      background: linear-gradient(135deg, rgba(71, 171, 254, 0.1) 0%, rgba(53, 126, 242, 0.1) 100%);
+    }
+
+    .option-level {
+      font-weight: 600;
+      color: var(--slate-800);
+      margin-bottom: 0.25rem;
+    }
+
+    .option-desc {
+      font-size: 0.875rem;
+      color: var(--slate-500);
+    }
+
+    .option input:checked + .option-label .option-level {
+      color: var(--blue-dark);
+    }
+
+    /* Navigation buttons */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2.5rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--slate-200);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.875rem 1.5rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+    }
+
+    .btn-secondary {
+      background: var(--slate-100);
+      color: var(--slate-600);
+    }
+
+    .btn-secondary:hover {
+      background: var(--slate-200);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue-light) 0%, var(--blue-dark) 100%);
+      color: white;
+      box-shadow: 0 4px 15px rgba(1, 114, 208, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(1, 114, 208, 0.4);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* ===== RIGHT PANEL - RADAR CHART ===== */
+    .radar-panel {
+      position: sticky;
+      top: 5rem;
+      height: fit-content;
+    }
+
+    .radar-card {
+      background: white;
+      border-radius: 24px;
+      padding: 2rem;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.08);
+      margin-bottom: 1.5rem;
+    }
+
+    .radar-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--slate-800);
+      margin-bottom: 0.5rem;
+    }
+
+    .radar-subtitle {
+      font-size: 0.875rem;
+      color: var(--slate-500);
+      margin-bottom: 1.5rem;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 280px;
+      margin-bottom: 1.5rem;
+    }
+
+    .score-card {
+      background: var(--slate-50);
+      border-radius: 16px;
+      padding: 1.25rem;
+    }
+
+    .score-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .score-label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--slate-600);
+    }
+
+    .score-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--blue-mid);
+    }
+
+    .score-bar {
+      height: 8px;
+      background: var(--slate-200);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+    }
+
+    .score-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue-dark) 0%, var(--blue-light) 100%);
+      border-radius: 10px;
+      transition: width 0.5s ease;
+    }
+
+    /* Category scores */
+    .category-scores {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .category-score {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+
+    .category-score-name {
+      color: var(--slate-600);
+    }
+
+    .category-score-value {
+      font-weight: 600;
+      color: var(--slate-800);
+    }
+
+    /* ===== RESULTS PAGE ===== */
+    .results-container {
+      display: none;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 6rem 2rem 3rem;
+    }
+
+    .results-container.active {
+      display: block;
+      animation: fadeIn 0.6s ease;
+    }
+
+    .results-header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .results-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem;
+      font-weight: 400;
+      color: var(--slate-900);
+      margin-bottom: 0.75rem;
+    }
+
+    .results-header p {
+      font-size: 1.1rem;
+      color: var(--slate-500);
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .results-card {
+      background: white;
+      border-radius: 24px;
+      padding: 2rem;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .results-card h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--slate-800);
+      margin-bottom: 0.5rem;
+    }
+
+    .results-card .subtitle {
+      font-size: 0.85rem;
+      color: var(--slate-500);
+      margin-bottom: 1.5rem;
+    }
+
+    .overall-score {
+      text-align: center;
+      padding: 2rem 0;
+    }
+
+    .overall-score .score-number {
+      font-size: 4rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--blue-light) 0%, var(--blue-dark) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+
+    .overall-score .score-maturity {
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: var(--slate-600);
+      margin-top: 0.5rem;
+    }
+
+    .maturity-scale {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 1.5rem;
+      padding: 0 0.5rem;
+    }
+
+    .maturity-scale span {
+      font-size: 0.75rem;
+      color: var(--slate-400);
+    }
+
+    .category-breakdown {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .breakdown-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .breakdown-label {
+      width: 100px;
+      font-size: 0.85rem;
+      color: var(--slate-600);
+      flex-shrink: 0;
+    }
+
+    .breakdown-bar {
+      flex: 1;
+      height: 24px;
+      background: var(--slate-100);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .breakdown-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.8s ease;
+    }
+
+    .breakdown-fill.data { background: #3b82f6; }
+    .breakdown-fill.aiml { background: #8b5cf6; }
+    .breakdown-fill.delivery { background: #ec4899; }
+    .breakdown-fill.governance { background: #f59e0b; }
+    .breakdown-fill.culture { background: #10b981; }
+    .breakdown-fill.cloud { background: #06b6d4; }
+    .breakdown-fill.cost { background: #6366f1; }
+
+    .breakdown-value {
+      width: 40px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--slate-800);
+      text-align: right;
+    }
+
+    /* Insights */
+    .insights-section {
+      margin-bottom: 3rem;
+    }
+
+    .insights-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    .insight-card {
+      background: white;
+      border-radius: 20px;
+      padding: 1.75rem;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .insight-card.strengths {
+      border-left: 4px solid var(--green);
+    }
+
+    .insight-card.improvements {
+      border-left: 4px solid var(--amber);
+    }
+
+    .insight-card h4 {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .insight-card.strengths h4 { color: var(--green); }
+    .insight-card.improvements h4 { color: var(--amber); }
+
+    .insight-card ul {
+      list-style: none;
+    }
+
+    .insight-card li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      color: var(--slate-600);
+      margin-bottom: 0.75rem;
+    }
+
+    .insight-card li:last-child {
+      margin-bottom: 0;
+    }
+
+    .insight-card li svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .insight-card.strengths li svg { color: var(--green); }
+    .insight-card.improvements li svg { color: var(--amber); }
+
+    /* CTA Section */
+    .cta-section {
+      background: linear-gradient(135deg, var(--slate-900) 0%, var(--blue-darker) 100%);
+      border-radius: 24px;
+      padding: 3rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(71, 171, 254, 0.2) 0%, transparent 70%);
+    }
+
+    .cta-section h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 400;
+      color: white;
+      margin-bottom: 1rem;
+      position: relative;
+    }
+
+    .cta-section p {
+      font-size: 1.1rem;
+      color: var(--slate-300);
+      margin-bottom: 2rem;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+      position: relative;
+    }
+
+    .cta-section .btn-primary {
+      font-size: 1.1rem;
+      padding: 1rem 2rem;
+      position: relative;
+    }
+
+    /* Lead capture modal */
+    .lead-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .lead-modal.active {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .lead-modal-content {
+      background: white;
+      border-radius: 24px;
+      padding: 3rem;
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+    }
+
+    .lead-modal h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.75rem;
+      color: var(--slate-900);
+      margin-bottom: 0.75rem;
+    }
+
+    .lead-modal p {
+      color: var(--slate-500);
+      margin-bottom: 2rem;
+    }
+
+    .lead-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .lead-form input {
+      padding: 1rem 1.25rem;
+      border: 2px solid var(--slate-200);
+      border-radius: 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      transition: border-color 0.3s ease;
+    }
+
+    .lead-form input:focus {
+      outline: none;
+      border-color: var(--blue-mid);
+    }
+
+    .lead-form .btn-primary {
+      width: 100%;
+      justify-content: center;
+      margin-top: 0.5rem;
+    }
+
+    .skip-link {
+      display: inline-block;
+      margin-top: 1rem;
+      color: var(--slate-400);
+      font-size: 0.875rem;
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+
+    .skip-link:hover {
+      color: var(--slate-600);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .assessment-container {
+        grid-template-columns: 1fr;
+      }
+
+      .radar-panel {
+        position: relative;
+        top: 0;
+        order: -1;
+      }
+
+      .results-grid,
+      .insights-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .questions-panel,
+      .radar-card,
+      .results-card,
+      .insight-card {
+        padding: 1.5rem;
+      }
+
+      .category-header {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .nav-buttons {
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .nav-buttons .btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .overall-score .score-number {
+        font-size: 3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="nav-container">
+      <a href="index.html" class="logo">
+        <img src="nexwave-logo-blue.png" alt="nexwave">
+      </a>
+      <a href="index.html" class="nav-back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Back to Home
+      </a>
+    </div>
+  </nav>
+
+  <!-- Assessment Container -->
+  <div class="assessment-container" id="assessment-container">
+    <!-- Left Panel - Questions -->
+    <div class="questions-panel">
+      <!-- Progress -->
+      <div class="progress-container">
+        <div class="progress-header">
+          <span class="progress-label">Assessment Progress</span>
+          <span class="progress-count"><span id="current-section">1</span> of 7</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill" style="width: 14.28%"></div>
+        </div>
+      </div>
+
+      <!-- Section 1: Data Infrastructure -->
+      <div class="question-section active" data-section="1">
+        <div class="category-header">
+          <div class="category-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
+          </div>
+          <div class="category-info">
+            <h2>Data Infrastructure</h2>
+            <p>Evaluates the quality, accessibility, and infrastructure of your organisation's data</p>
+          </div>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title"><span class="question-number">1.</span> How would you rate the quality and accessibility of your organisation's data?</h3>
+          <div class="options">
+            <label class="option"><input type="radio" name="q1" value="1" data-category="data"><div class="option-label"><div class="option-level">Level 1 - Poor</div><div class="option-desc">Data is scattered, inconsistent, and difficult to access</div></div></label>
+            <label class="option"><input type="radio" name="q1" value="2" data-category="data"><div class="option-label"><div class="option-level">Level 2 - Basic</div><div class="option-desc">Some data is organised but significant quality issues exist</div></div></label>
+            <label class="option"><input type="radio" name="q1" value="3" data-category="data"><div class="option-label"><div class="option-level">Level 3 - Moderate</div><div class="option-desc">Data is generally organised but some silos and quality issues remain</div></div></label>
+            <label class="option"><input type="radio" name="q1" value="4" data-category="data"><div class="option-label"><div class="option-level">Level 4 - Good</div><div class="option-desc">Most data is well-organised, accessible, and of good quality</div></div></label>
+            <label class="option"><input type="radio" name="q1" value="5" data-category="data"><div class="option-label"><div class="option-level">Level 5 - Excellent</div><div class="option-desc">Comprehensive data governance with high-quality, accessible data</div></div></label>
+          </div>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title"><span class="question-number">2.</span> What level of data infrastructure does your organisation have in place?</h3>
+          <div class="options">
+            <label class="option"><input type="radio" name="q2" value="1" data-category="data"><div class="option-label"><div class="option-level">Level 1 - Minimal</div><div class="option-desc">Basic storage systems with little integration</div></div></label>
+            <label class="option"><input type="radio" name="q2" value="2" data-category="data"><div class="option-label"><div class="option-level">Level 2 - Developing</div><div class="option-desc">Some databases and data warehousing capabilities</div></div></label>
+            <label class="option"><input type="radio" name="q2" value="3" data-category="data"><div class="option-label"><div class="option-level">Level 3 - Established</div><div class="option-desc">Data warehouse with some integration between systems</div></div></label>
+            <label class="option"><input type="radio" name="q2" value="4" data-category="data"><div class="option-label"><div class="option-level">Level 4 - Advanced</div><div class="option-desc">Modern data platform with good integration capabilities</div></div></label>
+            <label class="option"><input type="radio" name="q2" value="5" data-category="data"><div class="option-label"><div class="option-level">Level 5 - Sophisticated</div><div class="option-desc">Cloud-based data platform with comprehensive integration</div></div></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: AI/ML Lifecycle -->
+      <div class="question-section" data-section="2">
+        <div class="category-header">
+          <div class="category-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4m-3.5-6.5L16 7m-8 10l-1.5 1.5M19.5 17.5L18 16M6 8l-1.5-1.5"/></svg>
+          </div>
+          <div class="category-info">
+            <h2>AI/ML Lifecycle</h2>
+            <p>Assesses your organisation's AI and machine learning development processes</p>
+          </div>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title"><span class="question-number">1.</span> How mature are your AI/ML development processes?</h3>
+          <div class="options">
+            <label class="option"><input type="radio" name="q3" value="1" data-category="aiml"><div class="option-label"><div class="option-level">Level 1 - Ad-hoc</div><div class="option-desc">No formal processes for AI/ML development</div></div></label>
+            <label class="option"><input type="radio" name="q3" value="2" data-category="aiml"><div class="option-label"><div class="option-level">Level 2 - Basic</div><div class="option-desc">Some processes but inconsistently applied</div></div></label>
+            <label class="option"><input type="radio" name="q3" value="3" data-category="aiml"><div class="option-label"><div class="option-level">Level 3 - Defined</div><div class="option-desc">Documented processes for most AI/ML activities</div></div></label>
+            <label class="option"><input type="radio" name="q3" value="4" data-category="aiml"><div class="option-label"><div class="option-level">Level 4 - Managed</div><div class="option-desc">Well-defined processes with regular reviews</div></div></label>
+            <label class="option"><input type="radio" name="q3" value="5" data-category="aiml"><div class="option-label"><div class="option-level">Level 5 - Optimised</div><div class="option-desc">Mature processes with continuous improvement</div></div></label>
+          </div>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title"><span class="question-number">2.</span> What level of AI/ML tooling does your organisation use?</h3>
+          <div class="options">
+            <label class="option"><input type="radio" name="q4" value="1" data-category="aiml"><div class="option-label"><div class="option-level">Level 1 - Minimal</div><div class="option-desc">Basic tools with manual processes</div></div></label>
+            <label class="option"><input type="radio" name="q4" value="2" data-category="aiml"><div class="option-label"><div class="option-level">Level 2 - Emerging</div><div class="option-desc">Some specialised tools but limited integration</div></div></label>
+            <label class="option"><input type="radio" name="q4" value="3" data-category="aiml"><div class="option-label"><div class="option-level">Level 3 - Established</div><div class="option-desc">Good tooling for core AI/ML activities</div></div></label>
+            <label class="option"><input type="radio" name="q4" value="4" data-category="aiml"><div class="option-label"><div class="option-level">Level 4 - Advanced</div><div class="option-desc">Comprehensive toolchain with good integration</div></div></label>
+            <label class="option"><input type="radio" name="q4" value="5" data-category="aiml"><div class="option-label"><div class="option-level">Level 5 - Leading</div><div class="option-desc">State-of-the-art tooling with full automation</div></div></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: Delivery & Deployment -->
+      <div class="question-section" data-section="3">
+        <div class="category-header">
+          <div class="category-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          </div>
+          <div class="category-info">
+            <h2>Delivery & Deployment</h2>
+            <p>Evaluates how effectively you can deploy AI solutions</p>
+          </div>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title"><span class="question-number">1.</span> How quickly can you deploy AI models to production?</h3>
+          <div class="options">
+            <label class="option"><input type="radio" name="q5" value="1" data-category="delivery"><div class="option-label"><div class="option-level">Level 1 - Very slow</div><div class="option-desc">Months or longer</div></div></label>
+            <label class="option"><input type="radio" name="q5" value="2" data-category="delivery"><div class="option-label"><div class="option-level">Level 2 - Slow</div><div class="option-desc">Several weeks</div></div></label>
+            <label class="option"><input type="radio" name="q5" value="3" data-category="delivery"><div class="option-label"><div class="option-level">Level 3 - Moderate</div><div class="option-desc">1-2 weeks</div></div></label>
+            <label class="option"><input type="radio" name="q5" value="4" data-category="delivery"><div class="option-label"><div class="option-level">Level 4 - Fast</div><div class="option-desc">Days</div></div></label>
+            <label class="option"><input type="radio" name="q5" value="5" data-category="delivery"><div class="option-label"><div class="option-level">Level 5 - Very fast</div><div class="option-desc">Hours or less with automation</div></div></label>
+          </div>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title"><span class="question-number">2.</span> How reliable are your AI deployment processes?</h3>
+          <div class="options">
+            <label class="option"><input type="radio" name="q6" value="1" data-category="delivery"><div class="option-label"><div class="option-level">Level 1 - Unreliable</div><div class="option-desc">Frequent failures and issues</div></div></label>
+            <label class="option"><input type="radio" name="q6" value="2" data-category="delivery"><div class="option-label"><div class="option-level">Level 2 - Somewhat reliable</div><div class="option-desc">Regular issues requiring intervention</div></div></label>
+            <label class="option"><input type="radio" name="q6" value="3" data-category="delivery"><div class="option-label"><div class="option-level">Level 3 - Moderately reliable</div><div class="option-desc">Occasional issues with established fixes</div></div></label>
+            <label class="option"><input type="radio" name="q6" value="4" data-category="delivery"><div class="option-label"><div class="option-level">Level 4 - Reliable</div><div class="option-desc">Rare issues with automated recovery</div></div></label>
+            <label class="option"><input type="radio" name="q6" value="5" data-category="delivery"><div class="option-label"><div class="option-level">Level 5 - Highly reliable</div><div class="option-desc">Robust processes with redundancy</div></div></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 4: Governance & Oversight -->
+      <div class="question-section" data-section="4">
+        <div class="category-header">
+          <div class="category-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div class="category-info">
+            <h2>Governance & Oversight</h2>
+            <p>Examines your data governance practices and approach to responsible AI</p>
+          </div>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title"><span class="question-number">1.</span> What level of data governance does your organisation have?</h3>
+          <div class="options">
+            <label class="option"><input type="radio" name="q7" value="1" data-category="governance"><div class="option-label"><div class="option-level">Level 1 - None</div><div class="option-desc">No formal data governance</div></div></label>
+            <label class="option"><input type="radio" name="q7" value="2" data-category="governance"><div class="option-label"><div class="option-level">Level 2 - Basic</div><div class="option-desc">Some policies but limited enforcement</div></div></label>
+            <label class="option"><input type="radio" name="q7" value="3" data-category="governance"><div class="option-label"><div class="option-level">Level 3 - Developing</div><div class="option-desc">Formal policies with inconsistent implementation</div></div></label>
+            <label class="option"><input type="radio" name="q7" value="4" data-category="governance"><div class="option-label"><div class="option-level">Level 4 - Established</div><div class="option-desc">Comprehensive governance framework</div></div></label>
+            <label class="option"><input type="radio" name="q7" value="5" data-category="governance"><div class="option-label"><div class="option-level">Level 5 - Mature</div><div class="option-desc">Robust governance with continuous monitoring and improvement</div></div></label>
+          </div>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title"><span class="question-number">2.</span> How does your organisation approach AI ethics and responsible AI?</h3>
+          <div class="options">
+            <label class="option"><input type="radio" name="q8" value="1" data-category="governance"><div class="option-label"><div class="option-level">Level 1 - Not considered</div><div class="option-desc">No focus on AI ethics</div></div></label>
+            <label class="option"><input type="radio" name="q8" value="2" data-category="governance"><div class="option-label"><div class="option-level">Level 2 - Aware</div><div class="option-desc">Basic awareness but no formal policies</div></div></label>
+            <label class="option"><input type="radio" name="q8" value="3" data-category="governance"><div class="option-label"><div class="option-level">Level 3 - Developing</div><div class="option-desc">Beginning to establish ethical guidelines</div></div></label>
+            <label class="option"><input type="radio" name="q8" value="4" data-category="governance"><div class="option-label"><div class="option-level">Level 4 - Established</div><div class="option-desc">Formal responsible AI framework in place</div></div></label>
+            <label class="option"><input type="radio" name="q8" value="5" data-category="governance"><div class="option-label"><div class="option-level">Level 5 - Leading</div><div class="option-desc">Comprehensive approach with external validation</div></div></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 5: Culture & Decision-Making -->
+      <div class="question-section" data-section="5">
+        <div class="category-header">
+          <div class="category-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87m-4-12a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="category-info">
+            <h2>Culture & Decision-Making</h2>
+            <p>Measures how your organisation incorporates AI into decision processes</p>
+          </div>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title"><span class="question-number">1.</span> How well does your organisation adopt AI for decision-making?</h3>
+          <div class="options">
+            <label class="option"><input type="radio" name="q9" value="1" data-category="culture"><div class="option-label"><div class="option-level">Level 1 - Resistant</div><div class="option-desc">Decisions rarely incorporate AI insights</div></div></label>
+            <label class="option"><input type="radio" name="q9" value="2" data-category="culture"><div class="option-label"><div class="option-level">Level 2 - Limited</div><div class="option-desc">Some decisions use AI but with skepticism</div></div></label>
+            <label class="option"><input type="radio" name="q9" value="3" data-category="culture"><div class="option-label"><div class="option-level">Level 3 - Growing</div><div class="option-desc">Increasing use of AI in decision processes</div></div></label>
+            <label class="option"><input type="radio" name="q9" value="4" data-category="culture"><div class="option-label"><div class="option-level">Level 4 - Established</div><div class="option-desc">AI regularly informs important decisions</div></div></label>
+            <label class="option"><input type="radio" name="q9" value="5" data-category="culture"><div class="option-label"><div class="option-level">Level 5 - Data-driven</div><div class="option-desc">Decisions systematically incorporate AI insights</div></div></label>
+          </div>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title"><span class="question-number">2.</span> How adaptable is your organisation to technological change?</h3>
+          <div class="options">
+            <label class="option"><input type="radio" name="q10" value="1" data-category="culture"><div class="option-label"><div class="option-level">Level 1 - Resistant</div><div class="option-desc">Strong resistance to change across the organisation</div></div></label>
+            <label class="option"><input type="radio" name="q10" value="2" data-category="culture"><div class="option-label"><div class="option-level">Level 2 - Reluctant</div><div class="option-desc">Change is difficult and slow to implement</div></div></label>
+            <label class="option"><input type="radio" name="q10" value="3" data-category="culture"><div class="option-label"><div class="option-level">Level 3 - Accepting</div><div class="option-desc">Moderate ability to adapt to new technologies</div></div></label>
+            <label class="option"><input type="radio" name="q10" value="4" data-category="culture"><div class="option-label"><div class="option-level">Level 4 - Embracing</div><div class="option-desc">Generally positive attitude toward technological change</div></div></label>
+            <label class="option"><input type="radio" name="q10" value="5" data-category="culture"><div class="option-label"><div class="option-level">Level 5 - Agile</div><div class="option-desc">Culture of continuous improvement and innovation</div></div></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 6: Cloud Integration -->
+      <div class="question-section" data-section="6">
+        <div class="category-header">
+          <div class="category-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+          </div>
+          <div class="category-info">
+            <h2>Cloud Integration</h2>
+            <p>Assesses your cloud adoption and integration capabilities</p>
+          </div>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title"><span class="question-number">1.</span> To what extent has your organisation adopted cloud technologies?</h3>
+          <div class="options">
+            <label class="option"><input type="radio" name="q11" value="1" data-category="cloud"><div class="option-label"><div class="option-level">Level 1 - Not at all</div><div class="option-desc">Entirely on-premises infrastructure</div></div></label>
+            <label class="option"><input type="radio" name="q11" value="2" data-category="cloud"><div class="option-label"><div class="option-level">Level 2 - Beginning</div><div class="option-desc">Initial exploration of cloud services</div></div></label>
+            <label class="option"><input type="radio" name="q11" value="3" data-category="cloud"><div class="option-label"><div class="option-level">Level 3 - Partial</div><div class="option-desc">Hybrid environment with some workloads in the cloud</div></div></label>
+            <label class="option"><input type="radio" name="q11" value="4" data-category="cloud"><div class="option-label"><div class="option-level">Level 4 - Substantial</div><div class="option-desc">Most systems run in the cloud</div></div></label>
+            <label class="option"><input type="radio" name="q11" value="5" data-category="cloud"><div class="option-label"><div class="option-level">Level 5 - Complete</div><div class="option-desc">Cloud-first approach with comprehensive adoption</div></div></label>
+          </div>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title"><span class="question-number">2.</span> How well integrated are your cloud and AI systems?</h3>
+          <div class="options">
+            <label class="option"><input type="radio" name="q12" value="1" data-category="cloud"><div class="option-label"><div class="option-level">Level 1 - Not integrated</div><div class="option-desc">Separate systems with manual data transfer</div></div></label>
+            <label class="option"><input type="radio" name="q12" value="2" data-category="cloud"><div class="option-label"><div class="option-level">Level 2 - Minimally integrated</div><div class="option-desc">Basic connections with limited automation</div></div></label>
+            <label class="option"><input type="radio" name="q12" value="3" data-category="cloud"><div class="option-label"><div class="option-level">Level 3 - Partially integrated</div><div class="option-desc">Some automated workflows between systems</div></div></label>
+            <label class="option"><input type="radio" name="q12" value="4" data-category="cloud"><div class="option-label"><div class="option-level">Level 4 - Well integrated</div><div class="option-desc">Seamless operation between most systems</div></div></label>
+            <label class="option"><input type="radio" name="q12" value="5" data-category="cloud"><div class="option-label"><div class="option-level">Level 5 - Fully integrated</div><div class="option-desc">Complete ecosystem with automated workflows</div></div></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 7: Cost Management & Compliance -->
+      <div class="question-section" data-section="7">
+        <div class="category-header">
+          <div class="category-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <div class="category-info">
+            <h2>Cost Management & Compliance</h2>
+            <p>Evaluates your approach to AI cost management and regulatory compliance</p>
+          </div>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title"><span class="question-number">1.</span> How effectively does your organisation track and manage AI-related costs?</h3>
+          <div class="options">
+            <label class="option"><input type="radio" name="q13" value="1" data-category="cost"><div class="option-label"><div class="option-level">Level 1 - Not tracked</div><div class="option-desc">No visibility into AI costs</div></div></label>
+            <label class="option"><input type="radio" name="q13" value="2" data-category="cost"><div class="option-label"><div class="option-level">Level 2 - Basic tracking</div><div class="option-desc">High-level cost awareness only</div></div></label>
+            <label class="option"><input type="radio" name="q13" value="3" data-category="cost"><div class="option-label"><div class="option-level">Level 3 - Moderate tracking</div><div class="option-desc">Regular cost reporting but limited optimisation</div></div></label>
+            <label class="option"><input type="radio" name="q13" value="4" data-category="cost"><div class="option-label"><div class="option-level">Level 4 - Advanced tracking</div><div class="option-desc">Detailed cost analysis with regular optimisation</div></div></label>
+            <label class="option"><input type="radio" name="q13" value="5" data-category="cost"><div class="option-label"><div class="option-level">Level 5 - Comprehensive</div><div class="option-desc">Full cost transparency with continuous optimisation</div></div></label>
+          </div>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title"><span class="question-number">2.</span> How does your organisation manage AI compliance requirements?</h3>
+          <div class="options">
+            <label class="option"><input type="radio" name="q14" value="1" data-category="cost"><div class="option-label"><div class="option-level">Level 1 - Reactive</div><div class="option-desc">Address compliance issues after they arise</div></div></label>
+            <label class="option"><input type="radio" name="q14" value="2" data-category="cost"><div class="option-label"><div class="option-level">Level 2 - Basic</div><div class="option-desc">Some awareness of requirements but limited processes</div></div></label>
+            <label class="option"><input type="radio" name="q14" value="3" data-category="cost"><div class="option-label"><div class="option-level">Level 3 - Developing</div><div class="option-desc">Formal compliance processes for major requirements</div></div></label>
+            <label class="option"><input type="radio" name="q14" value="4" data-category="cost"><div class="option-label"><div class="option-level">Level 4 - Proactive</div><div class="option-desc">Comprehensive compliance framework with regular audits</div></div></label>
+            <label class="option"><input type="radio" name="q14" value="5" data-category="cost"><div class="option-label"><div class="option-level">Level 5 - Leading</div><div class="option-desc">Automated compliance monitoring with continuous improvement</div></div></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Buttons -->
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" id="prev-btn" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Previous
+        </button>
+        <button class="btn btn-primary" id="next-btn">
+          Next
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Panel - Radar Chart -->
+    <div class="radar-panel">
+      <div class="radar-card">
+        <h3 class="radar-title">Your AI Readiness Profile</h3>
+        <p class="radar-subtitle">This chart updates in real-time as you complete the assessment</p>
+
+        <div class="chart-container">
+          <canvas id="radar-chart"></canvas>
+        </div>
+
+        <div class="score-card">
+          <div class="score-header">
+            <span class="score-label">Current Overall Score</span>
+            <span class="score-value" id="overall-score">0/5</span>
+          </div>
+          <div class="score-bar">
+            <div class="score-bar-fill" id="score-bar-fill" style="width: 0%"></div>
+          </div>
+          <div class="category-scores" id="category-scores">
+            <div class="category-score"><span class="category-score-name">Data Infrastructure</span><span class="category-score-value" id="score-data">0.0</span></div>
+            <div class="category-score"><span class="category-score-name">AI/ML Lifecycle</span><span class="category-score-value" id="score-aiml">0.0</span></div>
+            <div class="category-score"><span class="category-score-name">Delivery & Deployment</span><span class="category-score-value" id="score-delivery">0.0</span></div>
+            <div class="category-score"><span class="category-score-name">Governance & Oversight</span><span class="category-score-value" id="score-governance">0.0</span></div>
+            <div class="category-score"><span class="category-score-name">Culture & Decision-Making</span><span class="category-score-value" id="score-culture">0.0</span></div>
+            <div class="category-score"><span class="category-score-name">Cloud Integration</span><span class="category-score-value" id="score-cloud">0.0</span></div>
+            <div class="category-score"><span class="category-score-name">Cost Management</span><span class="category-score-value" id="score-cost">0.0</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results Container -->
+  <div class="results-container" id="results-container">
+    <div class="results-header">
+      <h1>Your AI Readiness Assessment Results</h1>
+      <p>Based on your responses, we've analysed your organisation's AI maturity</p>
+    </div>
+
+    <div class="results-grid">
+      <div class="results-card">
+        <h3>Overall Maturity</h3>
+        <p class="subtitle">Your organisation's AI readiness level</p>
+        <div class="overall-score">
+          <div class="score-number" id="results-score">2.5</div>
+          <div class="score-maturity" id="results-maturity">Developing</div>
+        </div>
+        <div class="score-bar">
+          <div class="score-bar-fill" id="results-score-bar" style="width: 50%"></div>
+        </div>
+        <div class="maturity-scale">
+          <span>Reacting</span>
+          <span>Leading</span>
+        </div>
+      </div>
+
+      <div class="results-card">
+        <h3>Maturity Radar</h3>
+        <p class="subtitle">Your scores across key dimensions</p>
+        <div class="chart-container">
+          <canvas id="results-radar-chart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="results-card" style="margin-bottom: 2rem;">
+      <h3>Category Breakdown</h3>
+      <p class="subtitle">Detailed scores by assessment area</p>
+      <div class="category-breakdown" id="category-breakdown">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <div class="insights-section">
+      <div class="insights-grid">
+        <div class="insight-card strengths">
+          <h4>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            Key Strengths
+          </h4>
+          <ul id="strengths-list">
+            <!-- Populated by JS -->
+          </ul>
+        </div>
+
+        <div class="insight-card improvements">
+          <h4>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Areas for Improvement
+          </h4>
+          <ul id="improvements-list">
+            <!-- Populated by JS -->
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta-section">
+      <h3>Ready to accelerate your AI journey?</h3>
+      <p>Our team of experts can help you build capability, not dependency. Let's discuss your results and create a roadmap for success.</p>
+      <a href="mailto:hello@nexwave.com.au" class="btn btn-primary">
+        Talk to a Human
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Lead Capture Modal -->
+  <div class="lead-modal" id="lead-modal">
+    <div class="lead-modal-content">
+      <h3>Get Your Full Results</h3>
+      <p>Enter your details to unlock your complete AI Readiness Assessment with personalised recommendations.</p>
+      <form class="lead-form" id="lead-form">
+        <input type="text" placeholder="Your Name" required id="lead-name">
+        <input type="email" placeholder="Work Email" required id="lead-email">
+        <input type="text" placeholder="Company Name" id="lead-company">
+        <button type="submit" class="btn btn-primary">
+          View My Results
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </form>
+      <a href="#" class="skip-link" id="skip-lead">Skip for now</a>
+    </div>
+  </div>
+
+  <script>
+    // ===== ASSESSMENT STATE =====
+    let currentSection = 1;
+    const totalSections = 7;
+
+    const scores = {
+      data: [],
+      aiml: [],
+      delivery: [],
+      governance: [],
+      culture: [],
+      cloud: [],
+      cost: []
+    };
+
+    const categoryNames = {
+      data: 'Data Infrastructure',
+      aiml: 'AI/ML Lifecycle',
+      delivery: 'Delivery & Deployment',
+      governance: 'Governance & Oversight',
+      culture: 'Culture & Decision-Making',
+      cloud: 'Cloud Integration',
+      cost: 'Cost Management'
+    };
+
+    const categoryColors = {
+      data: '#3b82f6',
+      aiml: '#8b5cf6',
+      delivery: '#ec4899',
+      governance: '#f59e0b',
+      culture: '#10b981',
+      cloud: '#06b6d4',
+      cost: '#6366f1'
+    };
+
+    // ===== RADAR CHART =====
+    const ctx = document.getElementById('radar-chart').getContext('2d');
+    const radarChart = new Chart(ctx, {
+      type: 'radar',
+      data: {
+        labels: ['Data', 'AI/ML', 'Delivery', 'Governance', 'Culture', 'Cloud', 'Cost Mgmt'],
+        datasets: [{
+          label: 'Your Organisation',
+          data: [0, 0, 0, 0, 0, 0, 0],
+          backgroundColor: 'rgba(53, 126, 242, 0.2)',
+          borderColor: 'rgba(53, 126, 242, 1)',
+          borderWidth: 2,
+          pointBackgroundColor: 'rgba(53, 126, 242, 1)',
+          pointBorderColor: '#fff',
+          pointHoverBackgroundColor: '#fff',
+          pointHoverBorderColor: 'rgba(53, 126, 242, 1)'
+        }]
+      },
+      options: {
+        scales: {
+          r: {
+            beginAtZero: true,
+            max: 5,
+            ticks: {
+              stepSize: 1,
+              display: false
+            },
+            grid: {
+              color: 'rgba(0, 0, 0, 0.08)'
+            },
+            angleLines: {
+              color: 'rgba(0, 0, 0, 0.08)'
+            },
+            pointLabels: {
+              font: {
+                size: 11,
+                family: 'Inter'
+              },
+              color: '#64748b'
+            }
+          }
+        },
+        plugins: {
+          legend: {
+            display: false
+          }
+        },
+        maintainAspectRatio: false
+      }
+    });
+
+    // ===== UPDATE SCORES =====
+    function updateScores() {
+      const inputs = document.querySelectorAll('input[type="radio"]:checked');
+
+      // Reset scores
+      Object.keys(scores).forEach(key => scores[key] = []);
+
+      inputs.forEach(input => {
+        const category = input.dataset.category;
+        const value = parseInt(input.value);
+        scores[category].push(value);
+      });
+
+      // Calculate averages
+      const averages = {};
+      Object.keys(scores).forEach(key => {
+        if (scores[key].length > 0) {
+          averages[key] = scores[key].reduce((a, b) => a + b, 0) / scores[key].length;
+        } else {
+          averages[key] = 0;
+        }
+      });
+
+      // Update radar chart
+      radarChart.data.datasets[0].data = [
+        averages.data,
+        averages.aiml,
+        averages.delivery,
+        averages.governance,
+        averages.culture,
+        averages.cloud,
+        averages.cost
+      ];
+      radarChart.update();
+
+      // Update score displays
+      document.getElementById('score-data').textContent = averages.data.toFixed(1);
+      document.getElementById('score-aiml').textContent = averages.aiml.toFixed(1);
+      document.getElementById('score-delivery').textContent = averages.delivery.toFixed(1);
+      document.getElementById('score-governance').textContent = averages.governance.toFixed(1);
+      document.getElementById('score-culture').textContent = averages.culture.toFixed(1);
+      document.getElementById('score-cloud').textContent = averages.cloud.toFixed(1);
+      document.getElementById('score-cost').textContent = averages.cost.toFixed(1);
+
+      // Calculate overall score
+      const allScores = Object.values(averages).filter(v => v > 0);
+      const overall = allScores.length > 0 ? allScores.reduce((a, b) => a + b, 0) / allScores.length : 0;
+
+      document.getElementById('overall-score').textContent = overall.toFixed(1) + '/5';
+      document.getElementById('score-bar-fill').style.width = (overall / 5 * 100) + '%';
+
+      return { averages, overall };
+    }
+
+    // ===== NAVIGATION =====
+    const sections = document.querySelectorAll('.question-section');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const progressFill = document.getElementById('progress-fill');
+    const currentSectionDisplay = document.getElementById('current-section');
+
+    function showSection(num) {
+      sections.forEach(s => s.classList.remove('active'));
+      document.querySelector(`[data-section="${num}"]`).classList.add('active');
+
+      currentSection = num;
+      currentSectionDisplay.textContent = num;
+      progressFill.style.width = (num / totalSections * 100) + '%';
+
+      prevBtn.disabled = num === 1;
+
+      if (num === totalSections) {
+        nextBtn.innerHTML = 'View Results <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+      } else {
+        nextBtn.innerHTML = 'Next <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+      }
+
+      // Scroll to top of questions panel for better UX
+      document.querySelector('.questions-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    prevBtn.addEventListener('click', () => {
+      if (currentSection > 1) {
+        showSection(currentSection - 1);
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (currentSection < totalSections) {
+        showSection(currentSection + 1);
+      } else {
+        // Show lead modal
+        document.getElementById('lead-modal').classList.add('active');
+      }
+    });
+
+    // ===== RADIO BUTTON LISTENERS =====
+    document.querySelectorAll('input[type="radio"]').forEach(input => {
+      input.addEventListener('change', updateScores);
+    });
+
+    // ===== LEAD FORM =====
+    document.getElementById('lead-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      showResults();
+    });
+
+    document.getElementById('skip-lead').addEventListener('click', (e) => {
+      e.preventDefault();
+      showResults();
+    });
+
+    function showResults() {
+      document.getElementById('lead-modal').classList.remove('active');
+      document.getElementById('assessment-container').style.display = 'none';
+      document.getElementById('results-container').classList.add('active');
+
+      const { averages, overall } = updateScores();
+
+      // Update results page
+      document.getElementById('results-score').textContent = overall.toFixed(1);
+      document.getElementById('results-score-bar').style.width = (overall / 5 * 100) + '%';
+
+      // Maturity level
+      let maturity = 'Reacting';
+      if (overall >= 4) maturity = 'Leading';
+      else if (overall >= 3) maturity = 'Established';
+      else if (overall >= 2) maturity = 'Developing';
+      else if (overall >= 1) maturity = 'Beginning';
+      document.getElementById('results-maturity').textContent = maturity;
+
+      // Results radar chart
+      const resultsCtx = document.getElementById('results-radar-chart').getContext('2d');
+      new Chart(resultsCtx, {
+        type: 'radar',
+        data: {
+          labels: ['Data', 'AI/ML', 'Delivery', 'Governance', 'Culture', 'Cloud', 'Cost Mgmt'],
+          datasets: [{
+            label: 'Your Organisation',
+            data: [
+              averages.data,
+              averages.aiml,
+              averages.delivery,
+              averages.governance,
+              averages.culture,
+              averages.cloud,
+              averages.cost
+            ],
+            backgroundColor: 'rgba(53, 126, 242, 0.2)',
+            borderColor: 'rgba(53, 126, 242, 1)',
+            borderWidth: 2,
+            pointBackgroundColor: 'rgba(53, 126, 242, 1)'
+          }]
+        },
+        options: {
+          scales: {
+            r: {
+              beginAtZero: true,
+              max: 5,
+              ticks: { stepSize: 1, display: false },
+              grid: { color: 'rgba(0, 0, 0, 0.08)' },
+              angleLines: { color: 'rgba(0, 0, 0, 0.08)' },
+              pointLabels: { font: { size: 11, family: 'Inter' }, color: '#64748b' }
+            }
+          },
+          plugins: { legend: { display: false } },
+          maintainAspectRatio: false
+        }
+      });
+
+      // Category breakdown
+      const breakdown = document.getElementById('category-breakdown');
+      breakdown.innerHTML = '';
+      Object.keys(averages).forEach(key => {
+        const score = averages[key];
+        breakdown.innerHTML += `
+          <div class="breakdown-item">
+            <span class="breakdown-label">${categoryNames[key].split(' ')[0]}</span>
+            <div class="breakdown-bar">
+              <div class="breakdown-fill ${key}" style="width: ${score / 5 * 100}%"></div>
+            </div>
+            <span class="breakdown-value">${score.toFixed(1)}</span>
+          </div>
+        `;
+      });
+
+      // Strengths and improvements
+      const sorted = Object.entries(averages).sort((a, b) => b[1] - a[1]);
+      const strengthsList = document.getElementById('strengths-list');
+      const improvementsList = document.getElementById('improvements-list');
+
+      strengthsList.innerHTML = '';
+      improvementsList.innerHTML = '';
+
+      sorted.slice(0, 3).forEach(([key, score]) => {
+        if (score >= 3) {
+          strengthsList.innerHTML += `<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>${categoryNames[key]} (${score.toFixed(1)}/5)</li>`;
+        }
+      });
+
+      if (strengthsList.innerHTML === '') {
+        strengthsList.innerHTML = '<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>Complete more sections to identify strengths</li>';
+      }
+
+      sorted.slice(-3).reverse().forEach(([key, score]) => {
+        if (score < 3 && score > 0) {
+          improvementsList.innerHTML += `<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>${categoryNames[key]} needs improvement (${score.toFixed(1)}/5)</li>`;
+        }
+      });
+
+      if (improvementsList.innerHTML === '') {
+        improvementsList.innerHTML = '<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Great job! Keep building on your strengths</li>';
+      }
+
+      // Scroll to top
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>

@@ -104,6 +104,12 @@
       align-items: center;
     }
 
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
     .logo {
       display: flex;
       align-items: center;
@@ -131,6 +137,34 @@
 
     .nav.scrolled .logo .logo-blue {
       display: block;
+    }
+
+    /* Microsoft Partner Badge */
+    .ms-partner-badge {
+      display: flex;
+      align-items: center;
+      padding: 0.5rem 0.75rem;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .ms-partner-badge img {
+      height: 28px;
+      width: auto;
+    }
+
+    .nav.scrolled .ms-partner-badge {
+      background: white;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    @media (max-width: 900px) {
+      .ms-partner-badge {
+        display: none;
+      }
     }
 
     .nav-links {
@@ -1189,6 +1223,184 @@
       font-size: 1.1rem;
     }
 
+    /* ===== AI ASSESSMENT CTA SECTION ===== */
+    .assessment-cta {
+      background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue-darker) 100%);
+      padding: 5rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .assessment-cta::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(71, 171, 254, 0.2) 0%, transparent 70%);
+      animation: float 20s ease-in-out infinite;
+    }
+
+    .assessment-cta::after {
+      content: '';
+      position: absolute;
+      bottom: -30%;
+      left: -10%;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(53, 126, 242, 0.15) 0%, transparent 70%);
+      animation: float 15s ease-in-out infinite reverse;
+    }
+
+    .assessment-cta-content {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .assessment-cta-text {
+      color: white;
+    }
+
+    .assessment-cta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 1.5rem;
+      color: var(--blue-light);
+    }
+
+    .assessment-cta-badge svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .assessment-cta h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.75rem;
+      font-weight: 400;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+
+    .assessment-cta h2 span {
+      color: var(--blue-light);
+      font-style: italic;
+    }
+
+    .assessment-cta p {
+      font-size: 1.1rem;
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 2rem;
+      line-height: 1.7;
+    }
+
+    .assessment-cta .btn-primary {
+      background: white;
+      color: var(--blue-dark);
+      font-weight: 700;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .assessment-cta .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .assessment-preview {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 2rem;
+      backdrop-filter: blur(10px);
+    }
+
+    .assessment-preview-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .assessment-preview-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--blue-light) 0%, var(--blue-mid) 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .assessment-preview-icon svg {
+      width: 24px;
+      height: 24px;
+      color: white;
+    }
+
+    .assessment-preview-title {
+      font-weight: 600;
+      color: white;
+      font-size: 1.1rem;
+    }
+
+    .assessment-preview-subtitle {
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .assessment-categories {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .assessment-category {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .assessment-category svg {
+      width: 14px;
+      height: 14px;
+      color: var(--blue-light);
+    }
+
+    @media (max-width: 768px) {
+      .assessment-cta-content {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .assessment-cta h2 {
+        font-size: 2rem;
+      }
+
+      .assessment-preview {
+        max-width: 400px;
+        margin: 0 auto;
+      }
+    }
+
     /* ===== FOOTER ===== */
     footer {
       background: var(--slate-900);
@@ -1421,10 +1633,15 @@
   <!-- Navigation -->
   <nav class="nav" id="nav">
     <div class="nav-container">
-      <a href="#" class="logo">
-        <img src="nexwave-logo-white.png" alt="nexwave" class="logo-white">
-        <img src="nexwave-logo-blue.png" alt="nexwave" class="logo-blue">
-      </a>
+      <div class="nav-brand">
+        <a href="#" class="logo">
+          <img src="nexwave-logo-white.png" alt="nexwave" class="logo-white">
+          <img src="nexwave-logo-blue.png" alt="nexwave" class="logo-blue">
+        </a>
+        <div class="ms-partner-badge">
+          <img src="microsoft-ai-partner-logo.png" alt="Microsoft AI Solutions Partner">
+        </div>
+      </div>
       <div class="nav-links">
         <a href="#about">About</a>
         <a href="#services">Services</a>
@@ -1729,6 +1946,61 @@
     </div>
   </section>
 
+  <!-- AI Readiness Assessment CTA -->
+  <section class="assessment-cta">
+    <div class="assessment-cta-content reveal">
+      <div class="assessment-cta-text">
+        <div class="assessment-cta-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          Free Assessment
+        </div>
+        <h2>Discover your <span>AI readiness</span> score</h2>
+        <p>Take our 5-minute assessment to understand where your organisation stands on the AI maturity curve. Get personalised insights and a clear roadmap for your AI journey.</p>
+        <a href="assessment.html" class="btn-primary">
+          Take the Assessment
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+      <div class="assessment-preview">
+        <div class="assessment-preview-header">
+          <div class="assessment-preview-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          </div>
+          <div>
+            <div class="assessment-preview-title">AI Readiness Assessment</div>
+            <div class="assessment-preview-subtitle">7 categories • 14 questions • 5 min</div>
+          </div>
+        </div>
+        <div class="assessment-categories">
+          <div class="assessment-category">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Data Infrastructure
+          </div>
+          <div class="assessment-category">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>
+            AI/ML Lifecycle
+          </div>
+          <div class="assessment-category">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            Delivery & Deploy
+          </div>
+          <div class="assessment-category">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Governance
+          </div>
+          <div class="assessment-category">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            Culture & Decisions
+          </div>
+          <div class="assessment-category">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+            Cloud Integration
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Team Section -->
   <section class="team-section" id="team">
     <div class="container">
@@ -1801,7 +2073,7 @@
           <li><a href="#services">Transform</a></li>
           <li><a href="#services">Build</a></li>
           <li><a href="#services">Embed</a></li>
-          <li><a href="#services">Advisory</a></li>
+          <li><a href="assessment.html">AI Assessment</a></li>
         </ul>
       </div>
 
